@@ -481,7 +481,9 @@ const Store = (() => {
   async function removeTeam(id) {
     try {
       const client = _requireClient();
-      const { error } = await client.from('teams').delete().eq('id', id);
+      const { error } = await client.rpc('admin_hard_delete_team', {
+        p_team_id: id,
+      });
       if (error) throw error;
       await fetchAllData();
       _emit('teams:changed');

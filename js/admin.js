@@ -449,7 +449,7 @@ function confirmRemoveTeam(teamId) {
     danger: true,
     confirmText: 'Remove Permanently',
     body: `<p style="margin-bottom:var(--sp-3);">Are you sure you want to remove <strong>${t.name}</strong>?</p>
-      <p style="font-size:var(--text-sm);color:var(--clr-danger);">This permanently deletes their scores, credits, and inventory records.</p>`,
+      <p style="font-size:var(--text-sm);color:var(--clr-danger);">This permanently deletes their team profile, scores, credits, inventory records, and transaction/audit history.</p>`,
     onConfirm: async () => {
       const res = await Store.removeTeam(teamId);
       Utils.closeDynamicModal();

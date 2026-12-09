@@ -556,6 +556,9 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 BEGIN
+    IF current_setting('app.allow_admin_team_purge', true) = 'true' THEN
+        RETURN OLD;
+    END IF;
     RAISE EXCEPTION 'Audit trail violation: Records in table "%" are immutable and cannot be updated or deleted.', TG_TABLE_NAME;
 END;
 $$;
@@ -757,6 +760,50 @@ BEGIN
     END IF;
 
     RETURN jsonb_build_object('success', true, 'team', row_to_json(v_team), 'balance', v_credits);
+END;
+$$;
+
+-- A2. Controlled Admin Hard-Delete for a Team (cascades all scores, credits, inventory, and team audit logs)
+CREATE OR REPLACE FUNCTION admin_hard_delete_team(
+    p_team_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_team teams;
+BEGIN
+    IF NOT is_admin() THEN
+        RAISE EXCEPTION 'Unauthorized: Only registered administrators can delete teams.';
+    END IF;
+
+    IF p_team_id IS NULL THEN
+        RAISE EXCEPTION 'Team ID is required.';
+    END IF;
+
+    SELECT * INTO v_team
+    FROM teams
+    WHERE id = p_team_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Team not found.';
+    END IF;
+
+    PERFORM set_config('app.allow_admin_team_purge', 'true', true);
+
+    DELETE FROM auctions WHERE winner_id = p_team_id;
+    DELETE FROM teams WHERE id = p_team_id;
+
+    PERFORM set_config('app.allow_admin_team_purge', 'false', true);
+
+    RETURN jsonb_build_object(
+        'success', true,
+        'deleted_team_id', p_team_id,
+        'deleted_team_name', v_team.name
+    );
 END;
 $$;
 
@@ -998,11 +1045,20 @@ BEGIN
         WHERE team_id = p_team_id;
 
         IF NOT v_has_prior_score_award THEN
-            v_tx_description := format('Score reward for %s: %s points (%+d credits at %s/pt)',
-                v_round.name, p_score, v_credit_delta, v_conversion_rate);
+            v_tx_description := format('Score reward for %s: %s points (%s credits at %s/pt)',
+                v_round.name,
+                p_score,
+                CASE WHEN v_credit_delta > 0 THEN '+' || v_credit_delta::text ELSE v_credit_delta::text END,
+                v_conversion_rate);
         ELSE
-            v_tx_description := format('Score correction for %s: %s pts -> %s pts (delta: %+d pts, %+d credits at preserved rate %s/pt). Reason: %s',
-                v_round.name, v_old_score, p_score, v_score_delta, v_credit_delta, v_conversion_rate, trim(p_reason));
+            v_tx_description := format('Score correction for %s: %s pts -> %s pts (delta: %s pts, %s credits at preserved rate %s/pt). Reason: %s',
+                v_round.name,
+                v_old_score,
+                p_score,
+                CASE WHEN v_score_delta > 0 THEN '+' || v_score_delta::text ELSE v_score_delta::text END,
+                CASE WHEN v_credit_delta > 0 THEN '+' || v_credit_delta::text ELSE v_credit_delta::text END,
+                v_conversion_rate,
+                trim(p_reason));
         END IF;
 
         INSERT INTO credit_transactions (
@@ -1702,6 +1758,9 @@ $$;
 -- Restrict mutation function execution permissions strictly to authenticated callers
 REVOKE ALL ON FUNCTION create_team_with_credits(text, text, text, text, integer, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION create_team_with_credits(text, text, text, text, integer, integer) TO authenticated;
+
+REVOKE ALL ON FUNCTION admin_hard_delete_team(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION admin_hard_delete_team(uuid) TO authenticated;
 
 REVOKE ALL ON FUNCTION resolve_oral_auction(uuid, uuid, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION resolve_oral_auction(uuid, uuid, integer) TO authenticated;
