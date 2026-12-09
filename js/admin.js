@@ -351,7 +351,10 @@ function showAddTeamModal() {
       const name = document.getElementById('input-team-name').value.trim();
       const code = document.getElementById('input-team-code').value.trim();
       if (!name) { Utils.showToast('Team name is required.', 'error'); return; }
-      if (!code) { Utils.showToast('Team code is required.', 'error'); return; }
+      if (!code || code.length < 2 || code.length > 6) {
+        Utils.showToast('Team code must be between 2 and 6 characters (e.g. SYN or T1).', 'error');
+        return;
+      }
 
       const res = await Store.addTeam({
         name,
@@ -381,7 +384,10 @@ function showEditTeamModal(teamId) {
       const name = document.getElementById('input-team-name').value.trim();
       const code = document.getElementById('input-team-code').value.trim();
       if (!name) { Utils.showToast('Team name is required.', 'error'); return; }
-      if (!code) { Utils.showToast('Team code is required.', 'error'); return; }
+      if (!code || code.length < 2 || code.length > 6) {
+        Utils.showToast('Team code must be between 2 and 6 characters (e.g. SYN or T1).', 'error');
+        return;
+      }
 
       const res = await Store.updateTeam(teamId, {
         name,
@@ -462,7 +468,7 @@ function teamFormHTML(team) {
   return `
     <div class="form-group"><label>Team Name</label><input id="input-team-name" type="text" placeholder="e.g. Syndicate Alpha" value="${t.name || ''}"></div>
     <div class="form-row">
-      <div class="form-group"><label>Team Code</label><input id="input-team-code" type="text" placeholder="e.g. SYN" maxlength="6" value="${t.code || ''}"></div>
+      <div class="form-group"><label>Team Code (2–6 chars)</label><input id="input-team-code" type="text" placeholder="e.g. SYN" minlength="2" maxlength="6" value="${t.code || ''}"></div>
       <div class="form-group"><label>Members</label><input id="input-team-members" type="number" placeholder="5" min="${Store.getConfig().minTeamMembers}" max="${Store.getConfig().maxTeamMembers}" value="${t.members || 5}"></div>
     </div>
   `;

@@ -417,15 +417,20 @@ const Store = (() => {
   function getTeam(id) { return _data.teams.find(t => t.id === id) || null; }
 
   async function addTeam({ name, code, color, motto, members }) {
-    if (!name || !code) return { ok: false, error: 'Name and code are required.' };
+    const trimmedName = (name || '').trim();
+    const trimmedCode = (code || '').trim();
+    if (!trimmedName || !trimmedCode) return { ok: false, error: 'Name and code are required.' };
+    if (trimmedCode.length < 2 || trimmedCode.length > 6) {
+      return { ok: false, error: 'Team code must be between 2 and 6 characters.' };
+    }
     const parsedMembers = parseInt(members, 10);
     if (isNaN(parsedMembers)) return { ok: false, error: 'Valid team member count is required.' };
 
     try {
       const client = _requireClient();
       const { data, error } = await client.rpc('create_team_with_credits', {
-        p_name: name.trim(),
-        p_code: code.trim(),
+        p_name: trimmedName,
+        p_code: trimmedCode,
         p_color: color || '#c9a84c',
         p_motto: (motto || '').trim(),
         p_members: parsedMembers,
@@ -444,7 +449,13 @@ const Store = (() => {
     try {
       const payload = {};
       if (u.name) payload.name = u.name.trim();
-      if (u.code) payload.code = u.code.trim().toUpperCase();
+      if (u.code !== undefined) {
+        const trimmedCode = u.code.trim().toUpperCase();
+        if (trimmedCode.length < 2 || trimmedCode.length > 6) {
+          return { ok: false, error: 'Team code must be between 2 and 6 characters.' };
+        }
+        payload.code = trimmedCode;
+      }
       if (u.color) payload.color = u.color;
       if (u.motto !== undefined) payload.motto = u.motto.trim();
       if (u.members !== undefined) {
