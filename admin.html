@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Admin Portal — Black Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay"></div>
+
+  <div class="app-shell">
+
+    <!-- ======== SIDEBAR ======== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🏴</div>
+        <div class="brand-text">
+          <span class="brand-name">Black Market</span>
+          <span class="brand-sub">Admin Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Management</div>
+          <div class="nav-item" data-section="teams">
+            <span class="nav-icon">👥</span>
+            <span class="nav-label">Teams</span>
+          </div>
+          <div class="nav-item" data-section="rounds">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label">Rounds</span>
+          </div>
+          <div class="nav-item" data-section="scores">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-label">Scores</span>
+          </div>
+          <div class="nav-item" data-section="credits">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">Credits</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Black Market</div>
+          <div class="nav-item" data-section="auctions">
+            <span class="nav-icon">🔨</span>
+            <span class="nav-label">Auctions</span>
+          </div>
+          <div class="nav-item" data-section="inventory">
+            <span class="nav-icon">📦</span>
+            <span class="nav-label">Inventory</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Records</div>
+          <div class="nav-item" data-section="transactions">
+            <span class="nav-icon">📜</span>
+            <span class="nav-label">Transactions</span>
+          </div>
+          <div class="nav-item" data-section="leaderboard">
+            <span class="nav-icon">🏅</span>
+            <span class="nav-label">Leaderboard</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" style="color: var(--text-muted); font-size: var(--text-xs); text-decoration: none; display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3);">
+          ← Back to Home
+        </a>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2);">
+          <div class="portal-badge">
+            <span class="dot"></span>
+            <span id="admin-user-display">Admin Active</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="handleAdminSignOut()" style="font-size: var(--text-xs); color: var(--clr-danger);">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======== MAIN CONTENT ======== -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="flex items-center gap-4">
+          <button class="menu-toggle">☰</button>
+          <span class="page-title">Dashboard</span>
+        </div>
+        <div class="header-actions">
+          <span class="badge badge-green">Round 3 Active</span>
+          <a href="team.html" class="btn btn-secondary btn-sm">Team Portal →</a>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- ======== SECTION: Dashboard ======== -->
+        <div id="section-dashboard" class="section active">
+          <div class="stats-grid mb-6" id="admin-stats"></div>
+          <div class="content-grid">
+            <div class="card">
+              <div class="card-header">
+                <h4>Recent Activity</h4>
+                <span class="badge badge-neutral">Live</span>
+              </div>
+              <div class="card-body" id="admin-activity"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h4>Leaderboard Snapshot</h4>
+                <button class="btn btn-ghost btn-sm" onclick="document.querySelector('[data-section=leaderboard]').click()">View Full →</button>
+              </div>
+              <div class="card-body" id="admin-quick-leaderboard" style="padding:0;"></div>
+            </div>
+          </div>
+          <div class="mt-6">
+            <div class="card">
+              <div class="card-header">
+                <h4>Active Round Progress</h4>
+                <span class="badge badge-green">In Progress</span>
+              </div>
+              <div class="card-body" id="admin-active-round"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======== SECTION: Teams ======== -->
+        <div id="section-teams" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Team Management</h2>
+              <p class="section-desc">Manage all participating teams</p>
+            </div>
+            <button class="btn btn-primary" onclick="showAddTeamModal()">+ Add Team</button>
+          </div>
+          <div id="admin-teams-table"></div>
+        </div>
+
+        <!-- ======== SECTION: Rounds ======== -->
+        <div id="section-rounds" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Round Management</h2>
+              <p class="section-desc">Configure rounds, qualification rules, tie-breakers, and scoring conversion</p>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn btn-secondary" onclick="showCompetitionSettingsModal()">⚙ Competition Settings</button>
+              <button class="btn btn-primary" onclick="showCreateRoundModal()">+ Create Round</button>
+            </div>
+          </div>
+          <div id="admin-competition-settings-bar" class="mb-6"></div>
+          <div id="admin-rounds-list"></div>
+        </div>
+
+        <!-- ======== SECTION: Scores ======== -->
+        <div id="section-scores" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Score Management</h2>
+              <p class="section-desc">Select a team and round, then enter or edit scores</p>
+            </div>
+          </div>
+          <div id="admin-scores-table"></div>
+        </div>
+
+        <!-- ======== SECTION: Credits ======== -->
+        <div id="section-credits" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Credits Management</h2>
+              <p class="section-desc">Monitor and adjust team credit balances</p>
+            </div>
+          </div>
+          <div id="admin-credits-table"></div>
+        </div>
+
+        <!-- ======== SECTION: Auctions ======== -->
+        <div id="section-auctions" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Auction Management</h2>
+              <p class="section-desc">Start, resolve, and review item auctions</p>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn btn-secondary" onclick="showCreateItemModal()">+ Create Item</button>
+              <button class="btn btn-primary" onclick="showCreateAuctionModal()">+ New Auction</button>
+            </div>
+          </div>
+          <div id="admin-auctions-grid"></div>
+        </div>
+
+        <!-- ======== SECTION: Inventory ======== -->
+        <div id="section-inventory" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Inventory Management</h2>
+              <p class="section-desc">Items owned by teams and available catalog</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showCreateItemModal()">+ Create Item</button>
+          </div>
+          <div id="admin-inventory-grid"></div>
+        </div>
+
+        <!-- ======== SECTION: Transactions ======== -->
+        <div id="section-transactions" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Transaction History</h2>
+              <p class="section-desc">Complete log of all credit movements</p>
+            </div>
+            <div class="flex gap-3">
+              <select id="tx-filter-team" style="padding: var(--sp-2) var(--sp-3);">
+                <option value="">All Teams</option>
+              </select>
+              <select id="tx-filter-type" style="padding: var(--sp-2) var(--sp-3);">
+                <option value="">All Types</option>
+              </select>
+            </div>
+          </div>
+          <div id="admin-transactions-table"></div>
+        </div>
+
+        <!-- ======== SECTION: Leaderboard ======== -->
+        <div id="section-leaderboard" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Leaderboard</h2>
+              <p class="section-desc">Overall team rankings</p>
+            </div>
+          </div>
+          <div id="admin-leaderboard-table"></div>
+        </div>
+
+      </div><!-- /.page-content -->
+    </main>
+
+  </div><!-- /.app-shell -->
+
+  <!-- Admin Login Overlay -->
+  <div class="modal-overlay" id="admin-login-modal" style="z-index: 500;">
+    <div class="modal" style="max-width: 420px; text-align: center;">
+      <div class="modal-header" style="justify-content: center; border-bottom: none; padding-top: var(--sp-6);">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);">
+          <div style="font-size: 2.2rem;">🏴</div>
+          <h3 style="font-size: var(--text-lg); color: var(--gold-primary); letter-spacing: 0.08em; text-transform: uppercase;">Admin Portal</h3>
+          <p style="font-size: var(--text-xs); color: var(--text-muted);">Competition Command Centre &middot; Authorized Personnel Only</p>
+        </div>
+      </div>
+      <div class="modal-body" style="padding-top: var(--sp-2);">
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+          <div class="form-group" style="text-align: left;">
+            <label>Admin Email</label>
+            <input type="email" id="admin-email" placeholder="admin@medicalcollege.edu" required autocomplete="username">
+          </div>
+          <div class="form-group" style="text-align: left;">
+            <label>Password</label>
+            <input type="password" id="admin-password" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <div id="login-error-msg" style="color: var(--clr-danger); font-size: var(--text-xs); margin-bottom: var(--sp-3); min-height: 18px;"></div>
+          <button type="submit" id="admin-login-btn" class="btn btn-primary w-full" style="padding: var(--sp-3);">
+            Sign In as Administrator
+          </button>
+        </form>
+        <div style="margin-top: var(--sp-5); font-size: var(--text-xs); color: var(--text-muted);">
+          Participants do not need to log in. <a href="team.html" style="color: var(--gold-primary);">Go to Public Hub →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic modal container -->
+  <div class="modal-overlay" id="dynamic-modal">
+    <div class="modal"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- Supabase SDK & Configuration -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=5"></script>
+
+  <!-- Core Scripts -->
+  <script src="js/store.js?v=5"></script>
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/admin.js?v=5"></script>
+
+</body>
+</html>

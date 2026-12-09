@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Black Market — Command Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    /* ---- Landing Page Only ---- */
+    .landing {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle radial glow */
+    .landing::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .landing-brand {
+      text-align: center;
+      margin-bottom: var(--sp-10);
+      position: relative;
+      z-index: 1;
+    }
+
+    .landing-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto var(--sp-6);
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 40px rgba(201,168,76,0.15);
+    }
+
+    .landing-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: var(--sp-2);
+    }
+
+    .landing-subtitle {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .portal-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--sp-6);
+      max-width: 680px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: var(--radius-xl);
+      padding: var(--sp-8) var(--sp-6);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--duration-base) var(--ease-default);
+      text-decoration: none;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold-primary);
+      transform: scaleX(0);
+      transition: transform var(--duration-base) var(--ease-default);
+    }
+
+    .portal-card:hover {
+      border-color: var(--gold-dark);
+      box-shadow: var(--shadow-lg), var(--shadow-gold);
+      transform: translateY(-4px);
+    }
+
+    .portal-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .portal-card .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--sp-4);
+      display: block;
+    }
+
+    .portal-card h2 {
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--sp-2);
+    }
+
+    .portal-card p {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .portal-card .card-arrow {
+      margin-top: var(--sp-5);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      transition: color var(--duration-fast) var(--ease-default);
+    }
+
+    .portal-card:hover .card-arrow {
+      color: var(--gold-primary);
+    }
+
+    .landing-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--sp-4);
+      text-align: center;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="landing">
+    <div class="landing-brand">
+      <div class="landing-icon">🏴</div>
+      <h1 class="landing-title">Black Market</h1>
+      <p class="landing-subtitle">Medical College Academic Competition</p>
+    </div>
+
+    <div class="portal-cards">
+      <a class="portal-card" href="admin.html">
+        <span class="card-icon">⚙️</span>
+        <h2>Admin Portal</h2>
+        <p>Manage teams, rounds, scores, credits, auctions, and the entire competition.</p>
+        <span class="card-arrow">Enter Command Centre →</span>
+      </a>
+
+      <a class="portal-card" href="team.html">
+        <span class="card-icon">👥</span>
+        <h2>Team Portal</h2>
+        <p>View your team's dashboard, inventory, scores, and the public leaderboard.</p>
+        <span class="card-arrow">Enter Team Hub →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="landing-footer">
+    Black Market &middot; Competition Command Centre
+  </div>
+
+</body>
+</html>

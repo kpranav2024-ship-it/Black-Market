@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Team Portal — Black Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay"></div>
+
+  <div class="app-shell">
+
+    <!-- ======== SIDEBAR ======== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🏴</div>
+        <div class="brand-text">
+          <span class="brand-name">Black Market</span>
+          <span class="brand-sub">Team Portal</span>
+        </div>
+      </div>
+
+      <!-- Team Selector -->
+      <div style="padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border-subtle);">
+        <label style="font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: var(--sp-2); font-weight: 600;">Select Team</label>
+        <select id="team-selector" style="width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-md);"></select>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">My Team</div>
+          <div class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Dashboard</span>
+          </div>
+          <div class="nav-item" data-section="stats">
+            <span class="nav-icon">💎</span>
+            <span class="nav-label">Points & Credits</span>
+          </div>
+          <div class="nav-item" data-section="inventory">
+            <span class="nav-icon">📦</span>
+            <span class="nav-label">Inventory</span>
+          </div>
+          <div class="nav-item" data-section="rounds">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label">Round Performance</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Competition</div>
+          <div class="nav-item" data-section="leaderboard">
+            <span class="nav-icon">🏅</span>
+            <span class="nav-label">Leaderboard</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" style="color: var(--text-muted); font-size: var(--text-xs); text-decoration: none; display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3);">
+          ← Back to Home
+        </a>
+        <div class="portal-badge">
+          <span class="dot"></span>
+          <span>Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======== MAIN CONTENT ======== -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="flex items-center gap-4">
+          <button class="menu-toggle">☰</button>
+          <span class="page-title">Dashboard</span>
+        </div>
+        <div class="header-actions">
+          <span class="badge badge-green">Round 3 Active</span>
+          <span id="team-header-badge" class="badge badge-gold"></span>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- ======== SECTION: Dashboard ======== -->
+        <div id="section-dashboard" class="section active">
+          <div class="stats-grid mb-6" id="team-stats"></div>
+          <div class="content-grid">
+            <div class="card">
+              <div class="card-header"><h4>Recent Transactions</h4></div>
+              <div class="card-body" id="team-recent-tx"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h4>Your Inventory</h4>
+                <button class="btn btn-ghost btn-sm" onclick="document.querySelector('[data-section=inventory]').click()">View All →</button>
+              </div>
+              <div class="card-body" id="team-quick-inventory"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======== SECTION: Stats ======== -->
+        <div id="section-stats" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Points & Credits</h2>
+              <p class="section-desc">Your team's financial and scoring summary</p>
+            </div>
+          </div>
+          <div id="team-stats-detail"></div>
+        </div>
+
+        <!-- ======== SECTION: Inventory ======== -->
+        <div id="section-inventory" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Your Inventory</h2>
+              <p class="section-desc">Power-ups, clues, and items your team owns</p>
+            </div>
+          </div>
+          <div id="team-inventory-grid"></div>
+        </div>
+
+        <!-- ======== SECTION: Rounds ======== -->
+        <div id="section-rounds" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Round Performance</h2>
+              <p class="section-desc">Your scores across all competition rounds</p>
+            </div>
+          </div>
+          <div id="team-rounds-list"></div>
+        </div>
+
+        <!-- ======== SECTION: Leaderboard ======== -->
+        <div id="section-leaderboard" class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Leaderboard</h2>
+              <p class="section-desc">Public team rankings</p>
+            </div>
+          </div>
+          <div id="team-leaderboard-table"></div>
+        </div>
+
+      </div><!-- /.page-content -->
+    </main>
+
+  </div><!-- /.app-shell -->
+
+  <!-- Dynamic modal container -->
+  <div class="modal-overlay" id="dynamic-modal">
+    <div class="modal"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- Supabase SDK & Configuration -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=5"></script>
+
+  <!-- Core Scripts -->
+  <script src="js/store.js?v=5"></script>
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/team.js?v=5"></script>
+
+</body>
+</html>

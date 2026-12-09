@@ -1,0 +1,22 @@
+# macOS / OS files
+.DS_Store
+Thumbs.db
+
+# Vercel local deployment metadata
+.vercel
+
+# Environment files (never commit private keys or secrets)
+.env
+.env.*
+!.env.example
+
+# Editor & IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
