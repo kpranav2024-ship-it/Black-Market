@@ -325,8 +325,7 @@ function renderTeams() {
       <tbody>${lb.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:var(--sp-8);color:var(--text-muted);">No teams enrolled yet. Click "+ Add Team" to enroll teams.</td></tr>' :
         lb.map(t => `<tr>
           <td><div class="flex items-center gap-3">${Utils.teamAvatar(t)}
-            <div><div style="font-weight:600;">${t.name}</div>
-            <div style="font-size:var(--text-xs);color:var(--text-muted);font-style:italic;">${t.motto}</div></div></div></td>
+            <div><div style="font-weight:600;">${t.name}</div></div></div></td>
           <td><span class="font-mono">${t.code}</span></td>
           <td>${t.members}</td>
           <td><strong>${Utils.formatNumber(t.totalScore)}</strong></td>
@@ -355,9 +354,8 @@ function showAddTeamModal() {
       if (!code) { Utils.showToast('Team code is required.', 'error'); return; }
 
       const res = await Store.addTeam({
-        name, code,
-        color: document.getElementById('input-team-color').value,
-        motto: document.getElementById('input-team-motto').value,
+        name,
+        code,
         members: document.getElementById('input-team-members').value,
       });
 
@@ -386,9 +384,8 @@ function showEditTeamModal(teamId) {
       if (!code) { Utils.showToast('Team code is required.', 'error'); return; }
 
       const res = await Store.updateTeam(teamId, {
-        name, code,
-        color: document.getElementById('input-team-color').value,
-        motto: document.getElementById('input-team-motto').value,
+        name,
+        code,
         members: document.getElementById('input-team-members').value,
       });
 
@@ -419,8 +416,7 @@ function showViewTeamModal(teamId) {
     cancelText: 'Close',
     body: `
       <div class="flex items-center gap-4 mb-6">${Utils.teamAvatar(t)}
-        <div><div style="font-size:var(--text-lg);font-weight:700;">${t.name}</div>
-        <div style="font-size:var(--text-xs);color:var(--text-muted);font-style:italic;">${t.motto || 'No motto'}</div></div>
+        <div><div style="font-size:var(--text-lg);font-weight:700;">${t.name}</div></div>
       </div>
       <div class="detail-grid mb-6">
         <div class="detail-item"><span class="detail-label">Code</span><span class="detail-value">${t.code}</span></div>
@@ -469,8 +465,6 @@ function teamFormHTML(team) {
       <div class="form-group"><label>Team Code</label><input id="input-team-code" type="text" placeholder="e.g. SYN" maxlength="6" value="${t.code || ''}"></div>
       <div class="form-group"><label>Members</label><input id="input-team-members" type="number" placeholder="5" min="${Store.getConfig().minTeamMembers}" max="${Store.getConfig().maxTeamMembers}" value="${t.members || 5}"></div>
     </div>
-    <div class="form-group"><label>Team Badge Colour</label><input id="input-team-color" type="color" value="${t.color || '#c9a84c'}" style="height:40px;padding:4px;"></div>
-    <div class="form-group"><label>Motto / Slogan</label><input id="input-team-motto" type="text" placeholder="Underground motto" value="${t.motto || ''}"></div>
   `;
 }
 
