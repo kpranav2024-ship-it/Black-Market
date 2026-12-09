@@ -78,6 +78,14 @@ const Store = (() => {
     return null;
   }
 
+  function _requireClient() {
+    const client = _getClient();
+    if (!client) {
+      throw new Error('Database client is not initialized. Please refresh the page or check your Supabase configuration.');
+    }
+    return client;
+  }
+
   function _emit(event, detail) {
     _listeners.forEach(fn => {
       try { fn(event, detail); } catch (e) { console.error('Store listener error:', e); }
@@ -414,7 +422,8 @@ const Store = (() => {
     if (isNaN(parsedMembers)) return { ok: false, error: 'Valid team member count is required.' };
 
     try {
-      const { data, error } = await supabaseClient.rpc('create_team_with_credits', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('create_team_with_credits', {
         p_name: name.trim(),
         p_code: code.trim(),
         p_color: color || '#c9a84c',
@@ -446,7 +455,8 @@ const Store = (() => {
         payload.members = parsedMembers;
       }
 
-      const { error } = await supabaseClient.from('teams').update(payload).eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('teams').update(payload).eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('teams:changed');
@@ -459,7 +469,8 @@ const Store = (() => {
 
   async function removeTeam(id) {
     try {
-      const { error } = await supabaseClient.from('teams').delete().eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('teams').delete().eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('teams:changed');
@@ -484,8 +495,9 @@ const Store = (() => {
     }
 
     try {
+      const client = _requireClient();
       const nextNum = (_data.rounds.reduce((m, r) => Math.max(m, r.roundNumber || 0), 0)) + 1;
-      const { data, error } = await supabaseClient.from('rounds').insert({
+      const { data, error } = await client.from('rounds').insert({
         round_number: nextNum,
         name: name.trim(),
         type: type || 'Quiz',
@@ -521,7 +533,8 @@ const Store = (() => {
       }
       if (u.status !== undefined) payload.status = u.status;
 
-      const { error } = await supabaseClient.from('rounds').update(payload).eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('rounds').update(payload).eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('rounds:changed');
@@ -538,7 +551,8 @@ const Store = (() => {
       return { ok: false, error: 'Cannot delete: this round has recorded team scores. Accidental deletion prevented.' };
     }
     try {
-      const { error } = await supabaseClient.from('rounds').delete().eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('rounds').delete().eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('rounds:changed');
@@ -555,7 +569,8 @@ const Store = (() => {
       return { ok: false, error: 'Qualification limit must be a non-negative integer.' };
     }
     try {
-      const { data, error } = await supabaseClient.rpc('update_round_qualification_limit', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('update_round_qualification_limit', {
         p_round_id: roundId,
         p_qualification_limit: parsedLimit,
       });
@@ -571,7 +586,8 @@ const Store = (() => {
 
   async function updateQualificationSettings({ cutoffMode, tieBreakerEnabled, tieBreakerCriteria, conversionRate }) {
     try {
-      const { data, error } = await supabaseClient.rpc('update_qualification_settings', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('update_qualification_settings', {
         p_cutoff_mode: cutoffMode,
         p_tie_breaker_enabled: Boolean(tieBreakerEnabled),
         p_tie_breaker_criteria: tieBreakerCriteria || [],
@@ -591,7 +607,8 @@ const Store = (() => {
 
   async function resolveRoundQualification(roundId, cutoffMode = null, manualQualifiedTeamIds = null) {
     try {
-      const { data, error } = await supabaseClient.rpc('resolve_round_qualification', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('resolve_round_qualification', {
         p_round_id: roundId,
         p_cutoff_mode: cutoffMode || null,
         p_manual_qualified_team_ids: manualQualifiedTeamIds || null,
@@ -617,7 +634,8 @@ const Store = (() => {
       return { ok: false, error: 'A non-empty reason is required for every manual override.' };
     }
     try {
-      const { data, error } = await supabaseClient.rpc('set_team_qualification_status', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('set_team_qualification_status', {
         p_team_id: teamId,
         p_round_id: roundId,
         p_is_eliminated: Boolean(isEliminated),
@@ -651,7 +669,8 @@ const Store = (() => {
     if (isNaN(score) || score < 0) return { ok: false, error: 'Valid non-negative score required.' };
 
     try {
-      const { data, error } = await supabaseClient.rpc('record_round_score', {
+      const client = _requireClient();
+      const { data, error } = await client.rpc('record_round_score', {
         p_team_id: teamId,
         p_round_id: roundId,
         p_score: score,
@@ -686,7 +705,8 @@ const Store = (() => {
     if (isNaN(amount) || amount === 0) return { ok: false, error: 'Non-zero amount required.' };
 
     try {
-      const { error } = await supabaseClient.rpc('adjust_team_credits', {
+      const client = _requireClient();
+      const { error } = await client.rpc('adjust_team_credits', {
         p_team_id: teamId,
         p_amount: amount,
         p_description: description || (amount > 0 ? 'Admin addition' : 'Admin deduction'),
@@ -711,7 +731,8 @@ const Store = (() => {
   async function addInventoryItem({ name, description, category, rarity, icon, cost, singleUse }) {
     if (!name) return { ok: false, error: 'Item name is required.' };
     try {
-      const { data, error } = await supabaseClient.from('inventory_items').insert({
+      const client = _requireClient();
+      const { data, error } = await client.from('inventory_items').insert({
         name: name.trim(),
         description: (description || '').trim(),
         category: category || 'power-up',
@@ -751,7 +772,8 @@ const Store = (() => {
 
   async function markItemUsed(teamId, itemId) {
     try {
-      const { error } = await supabaseClient.rpc('consume_powerup', {
+      const client = _requireClient();
+      const { error } = await client.rpc('consume_powerup', {
         p_team_id: teamId,
         p_item_id: itemId,
       });
@@ -775,7 +797,8 @@ const Store = (() => {
 
   async function createAuction({ itemId, startingBid }) {
     try {
-      const { data, error } = await supabaseClient.from('auctions').insert({
+      const client = _requireClient();
+      const { data, error } = await client.from('auctions').insert({
         item_id: itemId,
         starting_bid: Math.max(0, parseInt(startingBid, 10) || 0),
         current_bid: Math.max(0, parseInt(startingBid, 10) || 0),
@@ -794,7 +817,8 @@ const Store = (() => {
 
   async function startAuction(id) {
     try {
-      const { error } = await supabaseClient.from('auctions').update({ status: 'active' }).eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('auctions').update({ status: 'active' }).eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('auctions:changed');
@@ -810,7 +834,8 @@ const Store = (() => {
     if (isNaN(finalBid) || finalBid < 0) return { ok: false, error: 'Enter a valid non-negative bid amount.' };
 
     try {
-      const { error } = await supabaseClient.rpc('resolve_oral_auction', {
+      const client = _requireClient();
+      const { error } = await client.rpc('resolve_oral_auction', {
         p_auction_id: auctionId,
         p_winner_id: winnerId,
         p_final_bid: finalBid,
@@ -831,7 +856,8 @@ const Store = (() => {
     if (a.status === 'completed') return { ok: false, error: 'Cannot cancel completed auctions.' };
 
     try {
-      const { error } = await supabaseClient.from('auctions').delete().eq('id', id);
+      const client = _requireClient();
+      const { error } = await client.from('auctions').delete().eq('id', id);
       if (error) throw error;
       await fetchAllData();
       _emit('auctions:changed');

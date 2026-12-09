@@ -51,7 +51,14 @@ async function checkAdminAuth() {
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (adminErr || !adminRecord) {
+    if (adminErr) {
+      Store.clearPrivateData();
+      await client.auth.signOut();
+      showLoginOverlay(`Administrator verification failed: ${adminErr.message}`);
+      return;
+    }
+
+    if (!adminRecord) {
       Store.clearPrivateData();
       await client.auth.signOut();
       showLoginOverlay('Access Denied: Your account is not on the administrator whitelist.');
@@ -59,10 +66,10 @@ async function checkAdminAuth() {
     }
 
     currentAdminUser = adminRecord;
-    hideLoginOverlay();
 
-    // Initialize Store from live Supabase database in authenticated admin mode
+    // Initialize Store from live Supabase database before revealing the dashboard
     const ok = await Store.init({ isAdmin: true });
+    hideLoginOverlay();
     if (ok) {
       renderSection(Utils.getCurrentSection());
     }
@@ -125,18 +132,25 @@ async function handleAdminLogin(e) {
       .eq('user_id', data.user.id)
       .maybeSingle();
 
-    if (adminErr || !adminRecord) {
+    if (adminErr) {
+      Store.clearPrivateData();
+      await client.auth.signOut();
+      throw new Error(`Administrator verification failed: ${adminErr.message}`);
+    }
+
+    if (!adminRecord) {
       Store.clearPrivateData();
       await client.auth.signOut();
       throw new Error('Access Denied: Your account is not authorized as an administrator.');
     }
 
     currentAdminUser = adminRecord;
+    const ok = await Store.init({ isAdmin: true });
     hideLoginOverlay();
     Utils.showToast('Signed in successfully as administrator.', 'success');
-
-    await Store.init({ isAdmin: true });
-    renderSection(Utils.getCurrentSection());
+    if (ok) {
+      renderSection(Utils.getCurrentSection());
+    }
   } catch (err) {
     console.error('[handleAdminLogin]', err);
     errEl.textContent = err.message || 'Login failed. Please check credentials.';
